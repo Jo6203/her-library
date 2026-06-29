@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Her Library</title>
+    <link rel="preconnect" href="https://covers.openlibrary.org" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f2ea;
+        --surface: #fffdf8;
+        --surface-2: #fbf4e8;
+        --ink: #27211c;
+        --muted: #6f665f;
+        --line: #e0d6c9;
+        --brand: #6f3d2e;
+        --brand-2: #9f5d43;
+        --green: #3f6f5a;
+        --blue: #315f72;
+        --gold: #b8802e;
+        --danger: #9c3e45;
+        --shadow: 0 18px 50px rgba(55, 39, 28, 0.12);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      button, input { font: inherit; }
+      h1, h2, h3, p { margin-top: 0; }
+      button { border: 0; cursor: pointer; }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(255, 253, 248, 0.94);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(14px);
+      }
+      .header-inner {
+        width: min(1180px, calc(100% - 32px));
+        height: 68px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .brand-mark {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 190px;
+        color: var(--brand);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.45rem;
+        font-weight: 700;
+      }
+      .brand-icon {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--brand);
+        color: #fff7ee;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.35rem;
+      }
+      .top-search {
+        flex: 1;
+        max-width: 540px;
+      }
+      .compact-search {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+      .compact-search input,
+      .hero-search input {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink);
+        outline: none;
+      }
+      .compact-search input { min-height: 42px; padding: 0 13px; }
+      .hero-search input { min-height: 58px; padding: 0 17px; font-size: 1rem; }
+      input:focus { border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(159, 93, 67, 0.16); }
+      .search-button {
+        min-height: 42px;
+        padding: 0 17px;
+        border-radius: 6px;
+        background: var(--brand);
+        color: #fffaf1;
+        font-weight: 800;
+      }
+      .search-button:hover { background: #563023; }
+      .header-note {
+        color: var(--muted);
+        font-size: 0.9rem;
+        white-space: nowrap;
+      }
+
+      .page {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 34px 0 28px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) 320px;
+        gap: 26px;
+        align-items: stretch;
+      }
+      .hero-main {
+        padding: 34px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: linear-gradient(135deg, #fffdf8 0%, #fff8ef 52%, #f3e8d8 100%);
+        box-shadow: var(--shadow);
+      }
+      .eyebrow {
+        margin-bottom: 10px;
+        color: var(--brand-2);
+        font-size: 0.76rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      h1 {
+        max-width: 680px;
+        margin-bottom: 12px;
+        color: var(--brand);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.8rem, 6vw, 5.3rem);
+        line-height: 0.95;
+        letter-spacing: 0;
+      }
+      .hero-main p {
+        max-width: 660px;
+        margin-bottom: 24px;
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.55;
+      }
+      .hero-search {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        max-width: 690px;
+      }
+      .hero-search .search-button { min-height: 58px; padding: 0 24px; }
+      .quick-ideas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 16px;
+      }
+      .quick-ideas button {
+        min-height: 34px;
+        padding: 0 12px;
+        border: 1px solid rgba(111, 61, 46, 0.14);
+        border-radius: 999px;
+        background: rgba(255, 253, 248, 0.8);
+        color: var(--brand);
+        font-size: 0.86rem;
+        font-weight: 750;
+      }
+      .quick-ideas button:hover { background: #fff; }
+
+      .library-card {
+        display: grid;
+        align-content: space-between;
+        padding: 24px;
+        border-radius: 8px;
+        border: 1px solid #d8c8b7;
+        background: #392b24;
+        color: #fff8ef;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .library-card h2 {
+        margin-bottom: 10px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.75rem;
+      }
+      .library-card p { color: rgba(255, 248, 239, 0.78); line-height: 1.5; }
+      .mini-shelves {
+        display: grid;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .mini-shelf {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        align-items: end;
+        gap: 7px;
+        min-height: 66px;
+        border-bottom: 3px solid rgba(255, 248, 239, 0.28);
+      }
+      .mini-book {
+        display: block;
+        border-radius: 4px 4px 0 0;
+        background: var(--gold);
+        height: 52px;
+      }
+      .mini-book:nth-child(2) { height: 42px; background: var(--green); }
+      .mini-book:nth-child(3) { height: 60px; background: var(--brand-2); }
+      .mini-book:nth-child(4) { height: 48px; background: var(--blue); }
+      .mini-book:nth-child(5) { height: 57px; background: #d8b56d; }
+      .mini-book:nth-child(6) { height: 38px; background: #89523e; }
+
+      .dashboard {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+        gap: 22px;
+        margin-top: 24px;
+        align-items: start;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: 0 12px 32px rgba(55, 39, 28, 0.08);
+      }
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 16px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .panel-header h2 {
+        margin-bottom: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--brand);
+        font-size: 1.55rem;
+      }
+      .panel-header p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .results-list,
+      .saved-list {
+        display: grid;
+        gap: 0;
+        min-height: 330px;
+      }
+      .book-row {
+        display: grid;
+        grid-template-columns: 86px 1fr;
+        gap: 16px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        background: #fffdf8;
+      }
+      .book-row:last-child { border-bottom: 0; }
+      .book-row:hover { background: #fffbf3; }
+      .cover-wrap {
+        position: relative;
+        width: 86px;
+        height: 130px;
+        overflow: hidden;
+        border-radius: 5px;
+        background: linear-gradient(145deg, var(--green), var(--blue));
+        box-shadow: 0 12px 22px rgba(55, 39, 28, 0.18);
+      }
+      .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .cover[src=''] { display: none; }
+      .cover-fallback { display: grid; height: 100%; place-items: center; color: rgba(255,255,255,0.88); font-size: 0.75rem; font-weight: 900; text-transform: uppercase; }
+      .book-info { min-width: 0; display: grid; align-content: start; }
+      .book-info h3 {
+        margin-bottom: 6px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.22rem;
+        line-height: 1.2;
+      }
+      .meta, .year { margin-bottom: 6px; color: var(--muted); font-size: 0.9rem; line-height: 1.35; }
+      .book-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .action-button {
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 6px;
+        font-size: 0.82rem;
+        font-weight: 850;
+      }
+      .action-button.read { background: rgba(63, 111, 90, 0.14); color: var(--green); }
+      .action-button.want { background: rgba(49, 95, 114, 0.13); color: var(--blue); }
+      .action-button.remove { background: rgba(156, 62, 69, 0.11); color: var(--danger); }
+      .action-button:hover { filter: brightness(0.96); }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 14px 16px 0;
+      }
+      .tab-button {
+        min-height: 42px;
+        border-bottom: 3px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        font-weight: 850;
+      }
+      .tab-button.active { color: var(--brand); border-bottom-color: var(--brand-2); }
+      .shelf-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 14px 16px;
+      }
+      .stat {
+        padding: 13px;
+        border-radius: 7px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+      }
+      .stat strong { display: block; color: var(--brand); font-size: 1.45rem; }
+      .stat span { color: var(--muted); font-size: 0.82rem; font-weight: 700; }
+      .saved-list .book-row { grid-template-columns: 62px 1fr; padding: 16px; }
+      .saved-list .cover-wrap { width: 62px; height: 94px; }
+      .saved-list .book-info h3 { font-size: 1.02rem; }
+      .saved-list .year { display: none; }
+
+      .state {
+        display: grid;
+        min-height: 330px;
+        place-items: center;
+        padding: 28px;
+        color: var(--muted);
+        text-align: center;
+        line-height: 1.5;
+      }
+      .state strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--brand);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.4rem;
+      }
+      .quote {
+        margin: 24px auto 0;
+        padding: 24px 28px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fffdf8;
+        color: var(--brand);
+        text-align: center;
+        box-shadow: 0 12px 32px rgba(55, 39, 28, 0.08);
+      }
+      .quote blockquote {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.12rem, 2.4vw, 1.8rem);
+        line-height: 1.4;
+      }
+
+      @media (max-width: 960px) {
+        .header-note { display: none; }
+        .hero, .dashboard { grid-template-columns: 1fr; }
+        .library-card { min-height: 260px; }
+      }
+      @media (max-width: 680px) {
+        .header-inner { width: min(100% - 22px, 1180px); height: auto; padding: 12px 0; display: grid; }
+        .brand-mark { min-width: 0; }
+        .top-search { width: 100%; max-width: none; }
+        .page { width: min(100% - 22px, 1180px); padding-top: 18px; }
+        .hero-main { padding: 22px; }
+        .hero-search, .compact-search { grid-template-columns: 1fr; }
+        .search-button { width: 100%; }
+        .panel-header { display: block; }
+        .panel-header h2 { margin-bottom: 4px; }
+        .book-row { grid-template-columns: 72px 1fr; padding: 15px; gap: 13px; }
+        .cover-wrap { width: 72px; height: 108px; }
+        .shelf-stats { grid-template-columns: 1fr; }
+        .tabs { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-mark"><span class="brand-icon">H</span><span>Her Library</span></div>
+        <form class="top-search compact-search" id="topSearchForm">
+          <input id="topSearchInput" type="search" placeholder="Search books, authors, or series" autocomplete="off" />
+          <button class="search-button" type="submit">Search</button>
+        </form>
+        <div class="header-note">Private shelves, no account needed</div>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-main">
+          <p class="eyebrow">A personal reading home</p>
+          <h1 id="page-title">Find her next favorite book.</h1>
+          <p>Search a huge public book catalog, save titles into simple shelves, and keep her reading life organized without signups or storefront links.</p>
+          <form class="hero-search" id="searchForm">
+            <input id="searchInput" type="search" name="q" placeholder="Search for Pride and Prejudice, Colleen Hoover, fantasy romance..." autocomplete="off" required />
+            <button type="submit" class="search-button">Search Books</button>
+          </form>
+          <div class="quick-ideas" aria-label="Quick searches">
+            <button type="button" data-query="Jane Austen">Jane Austen</button>
+            <button type="button" data-query="romantasy">Romantasy</button>
+            <button type="button" data-query="mystery novels">Mystery</button>
+            <button type="button" data-query="historical fiction">Historical Fiction</button>
+          </div>
+        </div>
+        <aside class="library-card" aria-label="Library illustration">
+          <div>
+            <h2>Two shelves, one sweet habit.</h2>
+            <p>Finished favorites on one side, future reads on the other.</p>
+          </div>
+          <div class="mini-shelves" aria-hidden="true">
+            <div class="mini-shelf"><span class="mini-book"></span><span class="mini-book"></span><span class="mini-book"></span><span class="mini-book"></span><span class="mini-book"></span><span class="mini-book"></span></div>
+            <div class="mini-shelf"><span class="mini-book"></span><span class="mini-book"></span><span class="mini-book"></span><span class="mini-book"></span><span class="mini-book"></span><span class="mini-book"></span></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="dashboard">
+        <section class="panel" aria-labelledby="resultsTitle">
+          <div class="panel-header"><h2 id="resultsTitle">Discover Books</h2><p id="resultMeta">Search to begin.</p></div>
+          <div id="results" class="results-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="shelfTitle">
+          <div class="panel-header"><h2 id="shelfTitle">Her Shelves</h2><p>Saved in this browser</p></div>
+          <div class="shelf-stats"><div class="stat"><strong id="readCount">0</strong><span>Books I’ve Read</span></div><div class="stat"><strong id="wantCount">0</strong><span>Want to Read</span></div></div>
+          <div class="tabs" role="tablist" aria-label="Saved book shelves">
+            <button class="tab-button active" id="readTab" type="button" role="tab" aria-selected="true" data-shelf="read">Books I’ve Read</button>
+            <button class="tab-button" id="wantTab" type="button" role="tab" aria-selected="false" data-shelf="want">Want to Read</button>
+          </div>
+          <div id="savedBooks" class="saved-list" role="tabpanel" aria-labelledby="readTab"></div>
+        </section>
+      </section>
+
+      <footer class="quote"><blockquote>“You have bewitched me, body and soul, and I love—I love—I love you.”</blockquote></footer>
+    </main>
+
+    <template id="bookCardTemplate">
+      <article class="book-row">
+        <div class="cover-wrap"><img class="cover" alt="" loading="lazy" /><div class="cover-fallback" aria-hidden="true">Book</div></div>
+        <div class="book-info"><h3></h3><p class="meta"></p><p class="year"></p><div class="book-actions"></div></div>
+      </article>
+    </template>
+
+    <script>
+      const searchForm = document.querySelector('#searchForm');
+      const topSearchForm = document.querySelector('#topSearchForm');
+      const searchInput = document.querySelector('#searchInput');
+      const topSearchInput = document.querySelector('#topSearchInput');
+      const resultsEl = document.querySelector('#results');
+      const resultMeta = document.querySelector('#resultMeta');
+      const savedBooksEl = document.querySelector('#savedBooks');
+      const tabButtons = document.querySelectorAll('.tab-button');
+      const template = document.querySelector('#bookCardTemplate');
+      const readCountEl = document.querySelector('#readCount');
+      const wantCountEl = document.querySelector('#wantCount');
+      const STORAGE_KEY = 'her-book-shelf';
+      let activeShelf = 'read';
+      let saved = loadSavedBooks();
+
+      function loadSavedBooks() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return { read: Array.isArray(parsed?.read) ? parsed.read : [], want: Array.isArray(parsed?.want) ? parsed.want : [] };
+        } catch { return { read: [], want: [] }; }
+      }
+      function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); }
+      function normalizeBook(book) {
+        const authors = Array.isArray(book.author_name) ? book.author_name.slice(0, 3) : [];
+        return { key: book.key || book.title + authors.join(',') + (book.first_publish_year || ''), title: book.title || 'Untitled book', author: authors.join(', ') || 'Unknown author', year: book.first_publish_year || '', coverId: book.cover_i || '', editions: book.edition_count || '' };
+      }
+      function coverUrl(book) { return book.coverId ? 'https://covers.openlibrary.org/b/id/' + book.coverId + '-M.jpg' : ''; }
+      function isSaved(book, shelf) { return saved[shelf].some((item) => item.key === book.key); }
+      function saveBook(book, shelf) {
+        if (!isSaved(book, shelf)) saved[shelf].unshift(book);
+        const otherShelf = shelf === 'read' ? 'want' : 'read';
+        saved[otherShelf] = saved[otherShelf].filter((item) => item.key !== book.key);
+        persist(); renderSavedBooks(); renderCounts(); renderResultMeta();
+      }
+      function removeBook(bookKey, shelf) { saved[shelf] = saved[shelf].filter((book) => book.key !== bookKey); persist(); renderSavedBooks(); renderCounts(); renderResultMeta(); }
+      function makeBookCard(book, mode = 'result') {
+        const card = template.content.firstElementChild.cloneNode(true);
+        const img = card.querySelector('.cover');
+        card.querySelector('h3').textContent = book.title;
+        card.querySelector('.meta').textContent = book.author;
+        const details = [];
+        if (book.year) details.push('First published ' + book.year);
+        if (book.editions) details.push(book.editions + ' edition' + (book.editions === 1 ? '' : 's'));
+        card.querySelector('.year').textContent = details.join(' • ') || 'Publication details unavailable';
+        img.src = coverUrl(book); img.alt = book.coverId ? book.title + ' cover' : '';
+        const actions = card.querySelector('.book-actions');
+        if (mode === 'result') {
+          actions.append(makeActionButton('Books I’ve Read', 'read', () => saveBook(book, 'read')), makeActionButton('Want to Read', 'want', () => saveBook(book, 'want')));
+        } else {
+          const moveShelf = activeShelf === 'read' ? 'want' : 'read';
+          const moveLabel = activeShelf === 'read' ? 'Move to Want' : 'Move to Read';
+          actions.append(makeActionButton(moveLabel, moveShelf, () => saveBook(book, moveShelf)), makeActionButton('Remove', 'remove', () => removeBook(book.key, activeShelf)));
+        }
+        return card;
+      }
+      function makeActionButton(label, className, onClick) { const button = document.createElement('button'); button.type = 'button'; button.className = 'action-button ' + className; button.textContent = label; button.addEventListener('click', onClick); return button; }
+      function renderState(target, title, text) { target.innerHTML = ''; const state = document.createElement('div'); state.className = 'state'; state.innerHTML = '<div><strong>' + title + '</strong><span>' + text + '</span></div>'; target.append(state); }
+      function renderCounts() { readCountEl.textContent = saved.read.length; wantCountEl.textContent = saved.want.length; }
+      function renderSavedBooks() {
+        savedBooksEl.innerHTML = ''; savedBooksEl.setAttribute('aria-labelledby', activeShelf === 'read' ? 'readTab' : 'wantTab');
+        if (!saved[activeShelf].length) { renderState(savedBooksEl, activeShelf === 'read' ? 'No finished books yet' : 'No future reads yet', activeShelf === 'read' ? 'Save a book after she finishes it.' : 'Save promising books here for later.'); return; }
+        saved[activeShelf].forEach((book) => savedBooksEl.append(makeBookCard(book, 'saved')));
+      }
+      function renderResultMeta(count) {
+        if (typeof count === 'number') { resultMeta.textContent = count + ' result' + (count === 1 ? '' : 's') + ' found'; return; }
+        resultMeta.textContent = 'Search to begin.';
+      }
+      async function searchBooks(query) {
+        const params = new URLSearchParams({ q: query, limit: '12', fields: 'key,title,author_name,first_publish_year,cover_i,edition_count' });
+        const response = await fetch('https://openlibrary.org/search.json?' + params);
+        if (!response.ok) throw new Error('Book search is unavailable right now.');
+        const data = await response.json(); return (data.docs || []).map(normalizeBook);
+      }
+      async function runSearch(query) {
+        const clean = query.trim(); if (!clean) return;
+        searchInput.value = clean; topSearchInput.value = clean;
+        renderState(resultsEl, 'Searching', 'Looking through the catalog...'); resultMeta.textContent = 'Searching...';
+        try {
+          const books = await searchBooks(clean); resultsEl.innerHTML = '';
+          if (!books.length) { renderState(resultsEl, 'No matches found', 'Try another title, author, or genre.'); renderResultMeta(0); return; }
+          books.forEach((book) => resultsEl.append(makeBookCard(book, 'result'))); renderResultMeta(books.length); document.querySelector('#resultsTitle').scrollIntoView({ block: 'start' });
+        } catch (error) { renderState(resultsEl, 'Search unavailable', error.message); renderResultMeta(); }
+      }
+      searchForm.addEventListener('submit', (event) => { event.preventDefault(); runSearch(searchInput.value); });
+      topSearchForm.addEventListener('submit', (event) => { event.preventDefault(); runSearch(topSearchInput.value); });
+      document.querySelectorAll('[data-query]').forEach((button) => button.addEventListener('click', () => runSearch(button.dataset.query)));
+      tabButtons.forEach((button) => button.addEventListener('click', () => {
+        activeShelf = button.dataset.shelf;
+        tabButtons.forEach((tab) => { const isActive = tab === button; tab.classList.toggle('active', isActive); tab.setAttribute('aria-selected', String(isActive)); });
+        renderSavedBooks();
+      }));
+      renderState(resultsEl, 'Start discovering', 'Search for a title, author, genre, or series.');
+      renderCounts(); renderSavedBooks(); renderResultMeta();
+    </script>
+  </body>
+</html>
